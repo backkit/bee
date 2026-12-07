@@ -1,6 +1,6 @@
 const path = require('path');
 const autoconf = require("@backkit/autoconf");
-const beautifyjs = require('js-beautify').js;
+
 
 autoconf('bee')
 .generator(self => {
@@ -17,11 +17,9 @@ autoconf('bee')
   for (let queueName in self.config) {
     arr.push({
       putFileOnce: `${self.serviceResourceDir}${path.sep}${queueName}.js`,
-      content: beautifyjs(`
-        module.exports = ({bee}) => bee.worker('${queueName}', async (job) => {
-          return await true;
-        });`,
-        { indent_size: 2 })
+      content: `module.exports = ({bee}) => {
+  bee.worker(${JSON.stringify(queueName)}, async () => true);
+};\n`
     });
   }
   return arr;

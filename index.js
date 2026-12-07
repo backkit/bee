@@ -1,6 +1,4 @@
-const redis = require("redis");
 const Queue = require('bee-queue');
-const bqScripts = require('bee-queue/lib/lua');
 
 class BeeQueueService {
 
@@ -14,6 +12,7 @@ class BeeQueueService {
     this.logger = logger;
     this.config = config;
     this.queueProcessors = {};
+    this.workers = new Map();
   }
 
   /**
@@ -100,13 +99,14 @@ class BeeQueueService {
    * @param {String} name - queue name
    */
   runWorker(name) {
+    if (this.workers.has(name)) return this;
     this.logger.info(`Starting queue ${name}...`);
     const queueConfig = this.getQueueConfig(name);
     const workerConfig = this.getWorkerConfig(name);
     const queue = this.getQueue(name);
 
     // health check
-    setInterval(() => {
+    const timer = setInterval(() => {
       queue
       .checkHealth()
       .then((counts) => {
@@ -142,6 +142,7 @@ class BeeQueueService {
         this.logger.info(`Queue ${queue.name} detected stalled job #${jobId}`);
     });
     queue.process(workerConfig.concurrency, this.queueProcessors[name]);
+    this.workers.set(name, {queue, timer});
     return this;
   }
   
@@ -159,6 +160,14 @@ class BeeQueueService {
    *
    * @return {String}
    */
+  async stop() {
+    await Promise.all([...this.workers].map(async ([name, {queue, timer}]) => {
+      clearInterval(timer);
+      await queue.close();
+      this.workers.delete(name);
+    }));
+  }
+
   register() {
     return `${this.appdir}/res/bee/*.js`;
   }
