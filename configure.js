@@ -17,11 +17,9 @@ autoconf('bee')
   for (let queueName in self.config) {
     arr.push({
       putFileOnce: `${self.serviceResourceDir}${path.sep}${queueName}.js`,
-      content: (`
-        module.exports = ({bee}) => bee.worker('${queueName}', async (job) => {
-          return await true;
-        });`,
-        { indent_size: 2 })
+      content: `module.exports = ({bee}) => {
+  bee.worker(${JSON.stringify(queueName)}, async () => true);
+};\n`
     });
   }
   return arr;
