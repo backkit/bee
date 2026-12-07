@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "exit 0",
+    "test": "node --test",
     "postinstall": "node configure.js",
     "preversion": "test `git rev-parse --abbrev-ref HEAD` = \"main\" && exit 0 || exit 1",
     "postversion": "git push && git push --tags"
@@ -21,12 +21,12 @@
   "homepage": "https://github.com/backkit/bee#readme",
   "dependencies": {
     "@backkit/autoconf": "^0.1.1",
-    "bee-queue": "^1.2.2",
-    "inquirer": "^6.2.0",
-    "js-beautify": "^1.8.8",
-    "js-yaml": "^3.14.1"
+    "bee-queue": "^2.0.0"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "engines": {
+    "node": "^24.15.0 || ^26.0.0"
   }
 }
